@@ -14,5 +14,5 @@ class StylesheetNode implements AstNode {
   StylesheetNode(Iterable<AstNode> children, {this.span})
       : children = new List.unmodifiable(children);
 
-  String toString() => children.map((child) => "$child;").join(" ");
+  String toString() => children.map((child) => "$child").join(" ");
 }
