@@ -16,7 +16,7 @@ class CssStyleRule implements CssNode {
 
   final FileSpan span;
 
-  // TODO: validate that children only at-rule and declaration nodes?
+  // TODO: validate that children contains only at-rule and declaration nodes?
   CssStyleRule(this.selector, Iterable<CssNode> children, {this.span})
       : children = new List.unmodifiable(children);
 
