@@ -17,6 +17,4 @@ class CssMediaRule extends CssParentNode {
 
   /*=T*/ accept/*<T>*/(CssVisitor/*<T>*/ visitor) =>
       visitor.visitMediaRule(this);
-
-  String toString() => "@media ${queries.join(", ")} {${children.join(" ")}}";
 }
