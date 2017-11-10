@@ -246,8 +246,14 @@ class _EvaluateVisitor
         return expression.accept(this);
       }
 
-      return _runFunctionCallable(invocation,
-          function.assertFunction("function").callable, _callableSpan);
+      var callable = function.assertFunction("function").callable;
+      if (callable is Callable) {
+        return _runFunctionCallable(invocation, callable, _callableSpan);
+      } else {
+        throw new SassScriptException(
+            "The function ${callable.name} is asynchronous.\n"
+            "This is probably caused by a bug in a Sass plugin.");
+      }
     }));
   }
 
@@ -786,7 +792,8 @@ class _EvaluateVisitor
   }
 
   Value visitIncludeRule(IncludeRule node) {
-    var mixin = _environment.getMixin(node.name) as UserDefinedCallable;
+    var mixin =
+        _environment.getMixin(node.name) as UserDefinedCallable<Environment>;
     if (mixin == null) {
       throw _exception("Undefined mixin.", node.span);
     }
@@ -1202,7 +1209,7 @@ class _EvaluateVisitor
   /// Evaluates the arguments in [arguments] as applied to [callable], and
   /// invokes [run] in a scope with those arguments defined.
   Value _runUserDefinedCallable(ArgumentInvocation arguments,
-      UserDefinedCallable callable, FileSpan span, Value run()) {
+      UserDefinedCallable<Environment> callable, FileSpan span, Value run()) {
     var triple = _evaluateArguments(arguments, span);
     var positional = triple.item1;
     var named = triple.item2;
@@ -1267,7 +1274,7 @@ class _EvaluateVisitor
       ArgumentInvocation arguments, Callable callable, FileSpan span) {
     if (callable is BuiltInCallable) {
       return _runBuiltInCallable(arguments, callable, span).withoutSlash();
-    } else if (callable is UserDefinedCallable) {
+    } else if (callable is UserDefinedCallable<Environment>) {
       return _runUserDefinedCallable(arguments, callable, span, () {
         for (var statement in callable.declaration.children) {
           var returnValue = statement.accept(this);
