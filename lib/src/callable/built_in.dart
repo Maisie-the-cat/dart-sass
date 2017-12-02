@@ -7,6 +7,7 @@ import 'package:tuple/tuple.dart';
 import '../ast/sass.dart';
 import '../callable.dart';
 import '../value.dart';
+import 'async_built_in.dart';
 
 typedef Value _Callback(List<Value> arguments);
 
@@ -16,7 +17,7 @@ typedef Value _Callback(List<Value> arguments);
 /// may declare multiple different callbacks with multiple different sets of
 /// arguments. When the callable is invoked, the first callback with matching
 /// arguments is invoked.
-class BuiltInCallable implements Callable {
+class BuiltInCallable implements Callable, AsyncBuiltInCallable {
   final String name;
 
   /// The overloads declared for this callable.
