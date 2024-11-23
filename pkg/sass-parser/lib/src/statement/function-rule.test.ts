@@ -2,7 +2,7 @@
 // MIT-style license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
-import {FunctionRule, ParameterList, sass, scss} from '../..';
+import {FunctionRule, ParameterList, ReturnRule, sass, scss} from '../..';
 import * as utils from '../../../test/utils';
 
 describe('a @function rule', () => {
@@ -49,60 +49,67 @@ describe('a @function rule', () => {
     );
   });
 
-  // TODO(nweiz): Enable this when we parse ReturnRule.
-  //
-  // describe('with a child', () => {
-  //   function describeNode(description: string, create: () => FunctionRule): void {
-  //     describe(description, () => {
-  //       beforeEach(() => void (node = create()));
-  //
-  //       it('has a name', () => expect(node.name.toString()).toBe('function'));
-  //
-  //       it('has a function name', () => expect(node.functionName.toString()).toBe('foo'));
-  //
-  //       it('has a parameter', () =>
-  //         expect(node.parameters.nodes[0].name).toEqual('bar'));
-  //
-  //       it('has matching params', () =>
-  //         expect(node.params).toBe('foo($bar)'));
-  //
-  //       it('has a child node', () => {
-  //         expect(node.nodes).toHaveLength(1);
-  //         expect(node.nodes[0]).toBeInstanceOf(ReturnRule);
-  //         expect(node.nodes[0]).toHaveStringExpression('returnExpression', 'baz');
-  //       });
-  //     });
-  //   }
-  //
-  //   describeNode(
-  //     'parsed as SCSS',
-  //     () => scss.parse('@function foo($bar) {@return "baz"}').nodes[0] as FunctionRule,
-  //   );
-  //
-  //   describeNode(
-  //     'parsed as Sass',
-  //     () =>
-  //       sass.parse('@function foo($bar)\n  @return "baz"').nodes[0] as FunctionRule,
-  //   );
-  //
-  //   describeNode(
-  //     'constructed manually',
-  //     () =>
-  //       new FunctionRule({
-  //         name: 'foo',
-  //         parameters: ['bar'],
-  //         nodes: [{returnExpression: 'child'}],
-  //       }),
-  //   );
-  //
-  //   describeNode('constructed from ChildProps', () =>
-  //     utils.fromChildProps({
-  //         name: 'foo',
-  //         parameters: ['bar'],
-  //         nodes: [{returnExpression: 'child'}],
-  //       }),
-  //   );
-  // });
+  describe('with a child', () => {
+    function describeNode(
+      description: string,
+      create: () => FunctionRule,
+    ): void {
+      describe(description, () => {
+        beforeEach(() => void (node = create()));
+
+        it('has a name', () => expect(node.name.toString()).toBe('function'));
+
+        it('has a function name', () =>
+          expect(node.functionName.toString()).toBe('foo'));
+
+        it('has a parameter', () =>
+          expect(node.parameters.nodes[0].name).toEqual('bar'));
+
+        it('has matching params', () => expect(node.params).toBe('foo($bar)'));
+
+        it('has a child node', () => {
+          expect(node.nodes).toHaveLength(1);
+          expect(node.nodes[0]).toBeInstanceOf(ReturnRule);
+          expect(node.nodes[0]).toHaveStringExpression(
+            'returnExpression',
+            'baz',
+          );
+        });
+      });
+    }
+
+    describeNode(
+      'parsed as SCSS',
+      () =>
+        scss.parse('@function foo($bar) {@return "baz"}')
+          .nodes[0] as FunctionRule,
+    );
+
+    describeNode(
+      'parsed as Sass',
+      () =>
+        sass.parse('@function foo($bar)\n  @return "baz"')
+          .nodes[0] as FunctionRule,
+    );
+
+    describeNode(
+      'constructed manually',
+      () =>
+        new FunctionRule({
+          functionName: 'foo',
+          parameters: ['bar'],
+          nodes: [{returnExpression: {text: 'baz'}}],
+        }),
+    );
+
+    describeNode('constructed from ChildProps', () =>
+      utils.fromChildProps({
+        functionName: 'foo',
+        parameters: ['bar'],
+        nodes: [{returnExpression: {text: 'baz'}}],
+      }),
+    );
+  });
 
   describe('throws an error when assigned a new', () => {
     beforeEach(
